@@ -100,13 +100,11 @@ enemyDict = {
 # 5. Repeat steps 2-5 until one of the characters is dead.
 
 hero = input("Pick your hero (Laezel, Shadowheart, Gale, or Astarion): ")
-
-print(f"{hero}'s stats:"
-      f"\nHp: {partyDict[hero]["HP"]}"
-      f"\nInitiative: {partyDict[hero]["Init"]}"
-      f"\nAC: {partyDict[hero]["AC"]}"
-      f"\nAtkMod: {partyDict[hero]["AtkMod"]}"
-      f"\nDamage: {partyDict[hero]["Damage"]}")
+time.sleep(0.2)
+print(f"\n{hero}'s stats:")
+for i in partyDict[hero]:
+    time.sleep(0.4)
+    print(f"{i}: {partyDict[hero][i]}")
 
 randomEnemy = random.randint(1, 5)
 enemies = ["Goblin", "Orc", "Troll", "Mindflayer", "Dragon"]
@@ -115,23 +113,22 @@ print(f"\nYou have to fight... ", end="")
 time.sleep(1)
 print(f"{enemy}")
 time.sleep(0.5)
-print(f"{enemy}'s stats:"
-      f"\nHp: {enemyDict[enemy]["HP"]}"
-      f"\nInitiative: {enemyDict[enemy]["Init"]}"
-      f"\nAC: {enemyDict[enemy]["AC"]}"
-      f"\nAtkMod: {enemyDict[enemy]["AtkMod"]}"
-      f"\nDamage: {enemyDict[enemy]["Damage"]}\n")
+time.sleep(0.2)
+print(f"{enemy}'s stats:")
+for i in enemyDict[enemy]:
+    time.sleep(0.4)
+    print(f"{i}: {enemyDict[enemy][i]}")
 
 heroInit = random.randint(1, 20) + partyDict[hero]["Init"]
 enemyInit = random.randint(1, 20) + enemyDict[enemy]["Init"]
 if heroInit > enemyInit:
-    print("You go first")
+    print("\nYou go first")
     heroTurn = True
 elif heroInit < enemyInit:
-    print("Enemy goes first")
+    print("\nEnemy goes first")
     heroTurn = False
 else:
-    print("You go first")
+    print("\nYou go first")
     heroTurn = True
 
 def hit(damagemod):
@@ -140,15 +137,19 @@ def hit(damagemod):
         damage = partyDict[hero]["Damage"]
         damage *= damagemod
         enemyDict[enemy]["HP"] -= damage
-        print(f"You did {damage} damage, enemy is now at {enemyDict[enemy]["HP"]} Hp")
+        print(f"You did {damage} damage.. ", end="")
+        time.sleep(0.7)
+        print(f"enemy is now at {enemyDict[enemy]["HP"]} Hp")
     else:
         damage = enemyDict[enemy]["Damage"]
         damage *= damagemod
         partyDict[hero]["HP"] -= damage
-        print(f"They did {damage} damage, you are now at {partyDict[hero]["HP"]} Hp")
+        print(f"They did {damage} damage.. ", end="")
+        time.sleep(0.7)
+        print(f"you are now at {partyDict[hero]["HP"]} Hp")
 
 def hero_atk():
-    time.sleep(0.75)
+    time.sleep(1)
     atkRoll = random.randint(1, 20)
     atk = atkRoll + partyDict[hero]["AtkMod"]
     if atkRoll == 20:
@@ -163,9 +164,9 @@ def hero_atk():
         print("Miss")
     global heroTurn
     heroTurn = not heroTurn
-    time.sleep(0.75)
+    time.sleep(0.8)
 def enemy_atk():
-    time.sleep(0.75)
+    time.sleep(1)
     atkRoll = random.randint(1, 20)
     atk = atkRoll + enemyDict[enemy]["AtkMod"]
     if atkRoll == 20:
