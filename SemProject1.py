@@ -112,7 +112,10 @@ while True:
     enemy = enemies[randomEnemy-1]
     print(f"\nYou have to fight... ", end="")
     time.sleep(1)
-    print(f"{enemy}")
+    if enemy != "Orc":
+        print(f"a {enemy.lower()}")
+    else:
+        print(f"an {enemy.lower()}")
     time.sleep(0.5)
     time.sleep(0.2)
     print(f"{enemy}'s stats:")
@@ -126,7 +129,7 @@ while True:
         print("\nYou go first")
         heroTurn = True
     elif heroInit < enemyInit:
-        print("\nEnemy goes first")
+        print(f"\nThe {enemy.lower()} goes first")
         heroTurn = False
     else:
         print("\nYou go first")
@@ -140,12 +143,12 @@ while True:
             enemyDict[enemy]["HP"] -= damage
             print(f"You did {damage} damage.. ", end="")
             time.sleep(0.7)
-            print(f"enemy is now at {enemyDict[enemy]["HP"]} Hp")
+            print(f"the {enemy.lower()} is now at {enemyDict[enemy]["HP"]} Hp")
         else:
             damage = enemyDict[enemy]["Damage"]
             damage *= damagemod
             partyDict[hero]["HP"] -= damage
-            print(f"They did {damage} damage.. ", end="")
+            print(f"the {enemy.lower()} did {damage} damage.. ", end="")
             time.sleep(0.7)
             print(f"you are now at {partyDict[hero]["HP"]} Hp")
 
@@ -156,15 +159,15 @@ while True:
             atkRoll = random.randint(1, 20)
             atk = atkRoll + partyDict[hero]["AtkMod"]
             if atkRoll == 20:
-                print("Critical hit")
+                print("You got a critical hit!")
                 hit(2)
             elif atkRoll == 1:
-                print("Critical miss")
+                print("You got a critical miss..")
             elif atk >= enemyDict[enemy]["AC"]:
-                print("Hit")
+                print("You hit")
                 hit(1)
             else:
-                print("Miss")
+                print("You miss")
             heroTurn = not heroTurn
             time.sleep(0.8)
         else:
@@ -172,15 +175,16 @@ while True:
             atkRoll = random.randint(1, 20)
             atk = atkRoll + enemyDict[enemy]["AtkMod"]
             if atkRoll == 20:
-                print("Critical hit")
+                print("They got a critical hit..")
                 hit(2)
+                time.sleep(1)
             elif atkRoll == 1:
-                print("Critical miss")
+                print("They got a critical miss!")
             elif atk >= partyDict[hero]["AC"]:
-                print("Hit")
+                print("They hit")
                 hit(1)
             else:
-                print("Miss")
+                print("They miss")
             heroTurn = not heroTurn
             time.sleep(0.75)
 
@@ -188,7 +192,7 @@ while True:
         atk()
         if enemyDict[enemy]["HP"] > 0:
             while enemyDict[enemy]["HP"] > 0:
-                print("\nEnemy's turn")
+                print(f"\nThe {enemy.lower()}'s turn")
                 atk()
                 if partyDict[hero]["HP"] <= 0:
                     print("You lost...")
@@ -208,13 +212,13 @@ while True:
                 if enemyDict[enemy]["HP"] <= 0:
                     print("You won, good job!")
                     break
-                print("\nEnemy's turn")
+                print(f"\nThe {enemy.lower()}'s turn")
                 atk()
             else:
                 print("You lost...")
         else:
             print("You lost...")
-    again = input("\nGo again? (Y/N)")
+    again = input("\nGo again? (Y/N) ")
     again = again.upper()
     if again == "N":
         break
