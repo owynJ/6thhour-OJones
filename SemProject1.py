@@ -126,16 +126,17 @@ heroInit = random.randint(1, 20) + partyDict[hero]["Init"]
 enemyInit = random.randint(1, 20) + enemyDict[enemy]["Init"]
 if heroInit > enemyInit:
     print("You go first")
-    heroFirst = True
+    heroTurn = True
 elif heroInit < enemyInit:
     print("Enemy goes first")
-    heroFirst = False
+    heroTurn = False
 else:
     print("You go first")
-    heroFirst = True
+    heroTurn = True
 
 def hit(damagemod):
-    if heroFirst:
+    time.sleep(0.75)
+    if heroTurn:
         damage = partyDict[hero]["Damage"]
         damage *= damagemod
         enemyDict[enemy]["HP"] -= damage
@@ -143,10 +144,11 @@ def hit(damagemod):
     else:
         damage = enemyDict[enemy]["Damage"]
         damage *= damagemod
-        enemyDict[hero]["HP"] -= damage
+        partyDict[hero]["HP"] -= damage
         print(f"They did {damage} damage, you are now at {partyDict[hero]["HP"]} Hp")
 
-if heroFirst:
+def hero_atk():
+    time.sleep(0.75)
     atkRoll = random.randint(1, 20)
     atk = atkRoll + partyDict[hero]["AtkMod"]
     if atkRoll == 20:
@@ -159,7 +161,11 @@ if heroFirst:
         hit(1)
     else:
         print("Miss")
-else:
+    global heroTurn
+    heroTurn = not heroTurn
+    time.sleep(0.75)
+def enemy_atk():
+    time.sleep(0.75)
     atkRoll = random.randint(1, 20)
     atk = atkRoll + enemyDict[enemy]["AtkMod"]
     if atkRoll == 20:
@@ -172,3 +178,37 @@ else:
         hit(1)
     else:
         print("Miss")
+    global heroTurn
+    heroTurn = not heroTurn
+    time.sleep(0.75)
+
+if heroTurn:
+    hero_atk()
+    if enemyDict[enemy]["HP"] > 0:
+        while enemyDict[enemy]["HP"] > 0:
+            print("Enemy's turn")
+            enemy_atk()
+            if partyDict[hero]["HP"] <= 0:
+                print("You lost...")
+                break
+            print("Your turn")
+            hero_atk()
+        else:
+            print("You won, good job!")
+    else:
+        print("You won, good job!")
+else:
+    enemy_atk()
+    if partyDict[hero]["HP"] > 0:
+        while partyDict[hero]["HP"] > 0:
+            print("Your turn")
+            hero_atk()
+            if enemyDict[enemy]["HP"] <= 0:
+                print("You won, good job!")
+                break
+            print("Enemy's turn")
+            enemy_atk()
+        else:
+            print("You lost...")
+    else:
+        print("You lost...")
