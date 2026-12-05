@@ -148,67 +148,68 @@ def hit(damagemod):
         time.sleep(0.7)
         print(f"you are now at {partyDict[hero]["HP"]} Hp")
 
-def hero_atk():
-    time.sleep(1)
-    atkRoll = random.randint(1, 20)
-    atk = atkRoll + partyDict[hero]["AtkMod"]
-    if atkRoll == 20:
-        print("Critical hit")
-        hit(2)
-    elif atkRoll == 1:
-        print("Critical miss")
-    elif atk >= enemyDict[enemy]["AC"]:
-        print("Hit")
-        hit(1)
+def atk():
+    if heroTurn:
+        time.sleep(1)
+        atkRoll = random.randint(1, 20)
+        atk = atkRoll + partyDict[hero]["AtkMod"]
+        if atkRoll == 20:
+            print("Critical hit")
+            hit(2)
+        elif atkRoll == 1:
+            print("Critical miss")
+        elif atk >= enemyDict[enemy]["AC"]:
+            print("Hit")
+            hit(1)
+        else:
+            print("Miss")
+        global heroTurn
+        heroTurn = not heroTurn
+        time.sleep(0.8)
     else:
-        print("Miss")
-    global heroTurn
-    heroTurn = not heroTurn
-    time.sleep(0.8)
-def enemy_atk():
-    time.sleep(1)
-    atkRoll = random.randint(1, 20)
-    atk = atkRoll + enemyDict[enemy]["AtkMod"]
-    if atkRoll == 20:
-        print("Critical hit")
-        hit(2)
-    elif atkRoll == 1:
-        print("Critical miss")
-    elif atk >= partyDict[hero]["AC"]:
-        print("Hit")
-        hit(1)
-    else:
-        print("Miss")
-    global heroTurn
-    heroTurn = not heroTurn
-    time.sleep(0.75)
+        time.sleep(1)
+        atkRoll = random.randint(1, 20)
+        atk = atkRoll + enemyDict[enemy]["AtkMod"]
+        if atkRoll == 20:
+            print("Critical hit")
+            hit(2)
+        elif atkRoll == 1:
+            print("Critical miss")
+        elif atk >= partyDict[hero]["AC"]:
+            print("Hit")
+            hit(1)
+        else:
+            print("Miss")
+        global heroTurn
+        heroTurn = not heroTurn
+        time.sleep(0.75)
 
 if heroTurn:
-    hero_atk()
+    atk()
     if enemyDict[enemy]["HP"] > 0:
         while enemyDict[enemy]["HP"] > 0:
             print("Enemy's turn")
-            enemy_atk()
+            atk()
             if partyDict[hero]["HP"] <= 0:
                 print("You lost...")
                 break
             print("Your turn")
-            hero_atk()
+            atk()
         else:
             print("You won, good job!")
     else:
         print("You won, good job!")
 else:
-    enemy_atk()
+    atk()
     if partyDict[hero]["HP"] > 0:
         while partyDict[hero]["HP"] > 0:
             print("Your turn")
-            hero_atk()
+            atk()
             if enemyDict[enemy]["HP"] <= 0:
                 print("You won, good job!")
                 break
             print("Enemy's turn")
-            enemy_atk()
+            atk()
         else:
             print("You lost...")
     else:
