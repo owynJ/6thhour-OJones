@@ -107,10 +107,8 @@ while True:
     for i in partyDict[hero]:
         time.sleep(0.4)
         print(f"{i}: {partyDict[hero][i]}")
-
-    randomEnemy = random.randint(1, 5)
     enemies = ["Goblin", "Orc", "Troll", "Mindflayer", "Dragon"]
-    enemy = enemies[randomEnemy-1]
+    enemy = random.choice(enemies)
     print(f"\nYou have to fight... ", end="")
     time.sleep(1)
     if enemy != "Orc":
@@ -122,7 +120,6 @@ while True:
     for i in enemyDict[enemy]:
         time.sleep(0.4)
         print(f"{i}: {enemyDict[enemy][i]}")
-
     heroInit = random.randint(1, 20) + partyDict[hero]["Init"]
     enemyInit = random.randint(1, 20) + enemyDict[enemy]["Init"]
     if heroInit > enemyInit:
@@ -134,7 +131,6 @@ while True:
     else:
         print("\nYou go first")
         heroTurn = True
-
     def hit(damagemod):
         time.sleep(0.75)
         if heroTurn:
@@ -151,7 +147,6 @@ while True:
             print(f"the {enemy.lower()} did {damage} damage.. ", end="")
             time.sleep(0.7)
             print(f"you are now at {partyDict[hero]["HP"]} Hp")
-
     def atk():
         global heroTurn
         if heroTurn:
@@ -187,7 +182,6 @@ while True:
                 print("They miss")
             heroTurn = not heroTurn
             time.sleep(0.75)
-
     if heroTurn:
         atk()
         if enemyDict[enemy]["HP"] > 0:
