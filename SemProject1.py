@@ -125,68 +125,54 @@ while True:
 
     heroInit = random.randint(1, 20) + hero["Init"]
     enemyInit = random.randint(1, 20) + enemy["Init"]
-    if heroInit > enemyInit:
+    if heroInit >= enemyInit:
         print("\nYou go first")
         heroTurn = True
-    elif heroInit < enemyInit:
+    else:
         print(f"\nThe {enemyName.lower()} goes first")
         heroTurn = False
-    else:
-        print("\nYou go first")
-        heroTurn = True
 
     def hit(damagemod):
+        global heroName, enemyName
         time.sleep(0.75)
         if heroTurn:
-            damage = hero["Damage"]
-            damage *= damagemod
-            enemy["HP"] -= damage
-            print(f"You did {damage} damage.. ", end="")
-            time.sleep(0.7)
-            print(f"the {enemyName.lower()} is now at {enemy["HP"]} Hp")
+            first = hero
+            second = enemy
+            firstName = heroName
+            secondName = enemyName
         else:
-            damage = enemy["Damage"]
-            damage *= damagemod
-            hero["HP"] -= damage
-            print(f"the {enemyName.lower()} did {damage} damage.. ", end="")
-            time.sleep(0.7)
-            print(f"you are now at {hero["HP"]} Hp")
+            first = enemy
+            second = hero
+            firstName = enemyName
+            secondName = heroName
+        damage = first["Damage"]
+        damage *= damagemod
+        second["HP"] -= damage
+        print(f"{firstName} did {damage} damage.. ", end="")
+        time.sleep(0.7)
+        print(f"{secondName} is now at {second["HP"]} Hp")
 
     def atk():
-        global heroTurn
+        global heroTurn, heroName, enemyName
         if heroTurn:
-            time.sleep(1)
-            atkRoll = random.randint(1, 20)
-            atk = atkRoll + hero["AtkMod"]
-            if atkRoll == 20:
-                print("You got a critical hit!")
-                hit(2)
-            elif atkRoll == 1:
-                print("You got a critical miss..")
-            elif atk >= enemy["AC"]:
-                print("You hit")
-                hit(1)
-            else:
-                print("You miss")
-            heroTurn = not heroTurn
-            time.sleep(0.8)
+            firstName = heroName
         else:
-            time.sleep(1)
-            atkRoll = random.randint(1, 20)
-            atk = atkRoll + enemy["AtkMod"]
-            if atkRoll == 20:
-                print("They got a critical hit..")
-                hit(2)
-                time.sleep(1)
-            elif atkRoll == 1:
-                print("They got a critical miss!")
-            elif atk >= hero["AC"]:
-                print("They hit")
-                hit(1)
-            else:
-                print("They miss")
-            heroTurn = not heroTurn
-            time.sleep(0.75)
+            firstName = enemyName
+        time.sleep(1)
+        atkRoll = random.randint(1, 20)
+        atk = atkRoll + hero["AtkMod"]
+        if atkRoll == 20:
+            print(f"{firstName} got a critical hit!")
+            hit(2)
+        elif atkRoll == 1:
+            print(f"{firstName} got a critical miss..")
+        elif atk >= enemy["AC"]:
+            print(f"{firstName} hit")
+            hit(1)
+        else:
+            print(f"{firstName} miss")
+        heroTurn = not heroTurn
+        time.sleep(0.8)
 
     if heroTurn:
         atk()
@@ -197,7 +183,7 @@ while True:
                 if hero["HP"] <= 0:
                     print("You lost...")
                     break
-                print("\nYour turn")
+                print(f"\n{heroName}'s turn")
                 atk()
             else:
                 print("You won, good job!")
@@ -207,7 +193,7 @@ while True:
         atk()
         if hero["HP"] > 0:
             while hero["HP"] > 0:
-                print("\nYour turn")
+                print(f"\n{heroName}'s turn")
                 atk()
                 if enemy["HP"] <= 0:
                     print("You won, good job!")
