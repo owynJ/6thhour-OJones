@@ -12,34 +12,89 @@ import random, time
 #characters and some of the enemies they may face, and are tasked with making an early prototype
 #of one of the party members fighting against an enemy until one of them hits zero HP (dies).
 
+def damageRange(dice):
+    low = 0
+    high = 0
+    for i in dice.split("+"):
+        if "d" in i:
+            count, sides = i.split("d")
+            low += int(count)                  # every die rolls a 1
+            high += int(count) * int(sides)    # every die rolls its max
+        else:
+            low += int(i)
+            high += int(i)
+    return low, high
+
+def rollDamage(dice):
+    total = 0
+    for i in dice.split("+"):
+        if "d" in i:
+            count, sides = i.split("d")
+            for i in range(int(count)):
+                total += random.randint(1, int(sides))
+        else:
+            total += int(i)
+    return total
+
+def hit(attacker, defender, attackerName, defenderName, damagemod):
+    time.sleep(0.75)
+    damage = rollDamage(attacker["Damage"]) * damagemod
+    defender["HP"] -= damage
+    print(f"{attackerName} did {damage} damage.. ", end="")
+    time.sleep(0.7)
+    print(f"{defenderName} is now at {max(defender['HP'], 0)} HP")
+
+def atk():
+    global heroTurn
+    if heroTurn:
+        attacker, defender = hero, enemy
+        attackerName, defenderName = heroName, enemyName
+    else:
+        attacker, defender = enemy, hero
+        attackerName, defenderName = enemyName, heroName
+    time.sleep(1)
+    atkRoll = random.randint(1, 20)
+    if atkRoll == 20:
+        print(f"{attackerName} got a critical hit!")
+        hit(attacker, defender, attackerName, defenderName, 2)
+    elif atkRoll == 1:
+        print(f"{attackerName} got a critical miss..")
+    elif atkRoll + attacker["AtkMod"] >= defender["AC"]:
+        print(f"{attackerName} hit")
+        hit(attacker, defender, attackerName, defenderName, 1)
+    else:
+        print(f"{attackerName} miss")
+    heroTurn = not heroTurn
+    time.sleep(0.8)
+
 partyDict = {
     "Laezel" : {
         "HP" : 48,
         "Init" : 1,
         "AC" : 17,
         "AtkMod": 6,
-        "Damage" : random.randint(1,6) + random.randint(1,6) + 3
+        "Damage" : "2d6+3"
     },
     "Shadowheart" : {
         "HP" : 40,
         "Init" : 1,
         "AC" : 18,
         "AtkMod": 4,
-        "Damage" : random.randint(1,6) + 3,
+        "Damage" : "1d6+3"
     },
     "Gale" : {
         "HP" : 32,
         "Init" : 1,
         "AC" : 14,
         "AtkMod": 6,
-        "Damage" : random.randint(1,10) + random.randint(1,10),
+        "Damage" : "2d10"
     },
     "Astarion" : {
         "HP" : 40,
         "Init" : 3,
         "AC" : 14,
         "AtkMod": 5,
-        "Damage" : random.randint(1,8) + random.randint(1,6) + 4,
+        "Damage" : "1d8+1d6+4"
     }
 }
 
@@ -49,35 +104,35 @@ enemyDict = {
         "Init" : 0,
         "AC" : 12,
         "AtkMod": 4,
-        "Damage" : random.randint(1,6) + 2
+        "Damage" : "1d6+2"
     },
     "Orc": {
         "HP" : 15,
         "Init": 1,
         "AC" : 13,
         "AtkMod": 5,
-        "Damage" : random.randint(1,12) + 3
+        "Damage" : "1d12+3"
     },
     "Troll": {
         "HP" : 84,
         "Init": 1,
         "AC" : 15,
         "AtkMod": 7,
-        "Damage" : random.randint(1,6) + random.randint(1,6) + 4
+        "Damage" : "2d6+4"
     },
     "Mindflayer": {
         "HP" : 71,
         "Init": 1,
         "AC" : 15,
         "AtkMod": 7,
-        "Damage" : random.randint(1,10) + random.randint(1,10) + 4
+        "Damage" : "2d10+4"
     },
     "Dragon": {
         "HP" : 127,
         "Init": 2,
         "AC" : 18,
         "AtkMod": 7,
-        "Damage" : random.randint(1,10) + random.randint(1,10) + random.randint(1,8) + 4
+        "Damage" : "2d10+1d8+4"
     }
 }
 
@@ -99,30 +154,37 @@ enemyDict = {
 
 # 5. Repeat steps 2-5 until one of the characters is dead.
 while True:
-    heroName = input("\nPick your hero (Laezel, Shadowheart, Gale, or Astarion): ")
-    heroName = heroName.capitalize()
-    hero = partyDict[heroName]
+    heroName = input("\nPick your hero (Laezel, Shadowheart, Gale, or Astarion): ").capitalize()
+    if heroName not in partyDict:
+        print("Not an option, try again.")
+        continue
+    hero = dict(partyDict[heroName])
     time.sleep(0.2)
     print(f"\n{heroName}'s stats:")
     for i in hero:
         time.sleep(0.4)
-        print(f"{i}: {hero[i]}")
-
+        if i == "Damage":
+            low, high = damageRange(hero[i])
+            print(f"Damage: {low}-{high}")
+        else:
+            print(f"{i}: {hero[i]}")
     enemyName = random.choice(list(enemyDict))
-    enemy = enemyDict[enemyName]
+    enemy = dict(enemyDict[enemyName])
     print(f"\nYou have to fight... ", end="")
     time.sleep(1)
     if enemyName != "Orc":
         print(f"a {enemyName.lower()}")
     else:
         print(f"an {enemyName.lower()}")
-    time.sleep(0.5)
-    time.sleep(0.2)
+    time.sleep(0.7)
     print(f"{enemyName}'s stats:")
     for i in enemy:
         time.sleep(0.4)
-        print(f"{i}: {enemy[i]}")
-
+        if i == "Damage":
+            low, high = damageRange(enemy[i])
+            print(f"Damage: {low}-{high}")
+        else:
+            print(f"{i}: {enemy[i]}")
     heroInit = random.randint(1, 20) + hero["Init"]
     enemyInit = random.randint(1, 20) + enemy["Init"]
     if heroInit >= enemyInit:
@@ -131,84 +193,18 @@ while True:
     else:
         print(f"\nThe {enemyName.lower()} goes first")
         heroTurn = False
-
-    def hit(damagemod):
-        global heroName, enemyName
-        time.sleep(0.75)
+    while hero["HP"] > 0 and enemy["HP"] > 0:
         if heroTurn:
-            first = hero
-            second = enemy
-            firstName = heroName
-            secondName = enemyName
+            print("\nYour turn")
         else:
-            first = enemy
-            second = hero
-            firstName = enemyName
-            secondName = heroName
-        damage = first["Damage"]
-        damage *= damagemod
-        second["HP"] -= damage
-        print(f"{firstName} did {damage} damage.. ", end="")
-        time.sleep(0.7)
-        print(f"{secondName} is now at {second["HP"]} Hp")
-
-    def atk():
-        global heroTurn, heroName, enemyName
-        if heroTurn:
-            firstName = heroName
-        else:
-            firstName = enemyName
-        time.sleep(1)
-        atkRoll = random.randint(1, 20)
-        atk = atkRoll + hero["AtkMod"]
-        if atkRoll == 20:
-            print(f"{firstName} got a critical hit!")
-            hit(2)
-        elif atkRoll == 1:
-            print(f"{firstName} got a critical miss..")
-        elif atk >= enemy["AC"]:
-            print(f"{firstName} hit")
-            hit(1)
-        else:
-            print(f"{firstName} miss")
-        heroTurn = not heroTurn
-        time.sleep(0.8)
-
-    if heroTurn:
+            print(f"\nThe {enemyName.lower()}'s turn")
         atk()
-        if enemy["HP"] > 0:
-            while enemy["HP"] > 0:
-                print(f"\nThe {enemyName.lower()}'s turn")
-                atk()
-                if hero["HP"] <= 0:
-                    print("You lost...")
-                    break
-                print(f"\n{heroName}'s turn")
-                atk()
-            else:
-                print("You won, good job!")
-        else:
-            print("You won, good job!")
+    if hero["HP"] > 0:
+        print("You won, good job!")
     else:
-        atk()
-        if hero["HP"] > 0:
-            while hero["HP"] > 0:
-                print(f"\n{heroName}'s turn")
-                atk()
-                if enemy["HP"] <= 0:
-                    print("You won, good job!")
-                    break
-                print(f"\nThe {enemyName.lower()}'s turn")
-                atk()
-            else:
-                print("You lost...")
-        else:
-            print("You lost...")
-    again = input("\nGo again? (Y/N) ")
-    again = again.upper()
+        print("You lost...")
+    again = input("\nGo again? (Y/N) ").upper()
+    while again not in ("Y", "N"):
+        again = input("Please enter Y or N: ").upper()
     if again == "N":
         break
-    elif again == "Y":
-        continue
-    else:
-        print("Invalid")
